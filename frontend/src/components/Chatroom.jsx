@@ -1,11 +1,11 @@
+import EmojiBar from "./EmojiBar";
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import PrivateChat from "./PrivateChat";
 import { createSocket } from "../socket";
+import { syncRoom } from "../syncRoom";
 import { getMyId } from "../utils/getmyid";
 import "./Chatroom.css";
-
-const API_BASE = "https://studyspace-q5gn.onrender.com";
 
 export default function Chatroom() {
   const [groups, setGroups] = useState([]);
@@ -16,7 +16,6 @@ export default function Chatroom() {
   const [sessionText, setSessionText] = useState("");
   const [typingUsers, setTypingUsers] = useState({});
   const [showEmojiMenuFor, setShowEmojiMenuFor] = useState(null);
-  const [socketReady, setSocketReady] = useState(false);
 
   const socketRef = useRef(null);
   const selectedGroupRef = useRef(null);
@@ -29,14 +28,13 @@ export default function Chatroom() {
   const myId    = getMyId();
   const myEmail = rawMe.email || "";
 
-  const EMOJIS = ["👍", "❤️", "😂", "🎉", "🔥", "😮", "😢", "🙏"];
 
   useEffect(() => {
-    axios.get(`${API_BASE}/api/sessions`)
+    axios.get(`/api/sessions`)
       .then((r) => setGroups(r.data || []))
       .catch(() => setGroups([]));
 
-    axios.get(`${API_BASE}/api/user`, { headers: { Authorization: `Bearer ${token}` } })
+    axios.get(`/api/user`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => setUsers(r.data || []))
       .catch(() => setUsers([]));
 
@@ -45,9 +43,7 @@ export default function Chatroom() {
 
     s.on("connect", () => {
       if (myEmail) s.emit("register", { email: myEmail });
-      setSocketReady(true);
     });
-    s.on("disconnect", () => setSocketReady(false));
     s.on("connect_error", (err) => console.error("Socket error:", err.message));
 
     s.on("message", (m) => {
@@ -88,6 +84,7 @@ export default function Chatroom() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    setShowEmojiMenuFor(null);
     const s = socketRef.current;
     selectedGroupRef.current = selectedGroup;
 
@@ -97,11 +94,12 @@ export default function Chatroom() {
 
     const doJoin = () => s.emit("joinRoom", { roomId: room });
     if (s?.connected) doJoin();
-    else s?.once("connect", doJoin);
+    s?.on("connect", doJoin);
 
+    const stop = syncRoom(s, `/api/messages/session/${selectedGroup._id}`, token, setSessionMessages);
     const abort = new AbortController();
     axios
-      .get(`${API_BASE}/api/messages/session/${selectedGroup._id}`, {
+      .get(`/api/messages/session/${selectedGroup._id}`, {
         headers: { Authorization: `Bearer ${token}` },
         signal: abort.signal,
       })
@@ -112,6 +110,7 @@ export default function Chatroom() {
       });
 
     return () => {
+      stop();
       abort.abort();
       s?.off("connect", doJoin);
       if (s?.connected) s.emit("leaveRoom", { roomId: room });
@@ -143,28 +142,34 @@ export default function Chatroom() {
     if (!selectedGroup) return;
     const bodyText = maybeEmoji ?? sessionText;
     try {
-      await axios.post(
-        `${API_BASE}/api/messages/session/${selectedGroup._id}`,
+      const { data } = await axios.post(
+        `/api/messages/session/${selectedGroup._id}`,
         { text: bodyText },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setSessionText("");
+      if (selectedGroupRef.current?._id === selectedGroup._id) {
+        setSessionMessages(old => old.some(m => m._id === data._id) ? old : [...old, data]);
+        if (!maybeEmoji) setSessionText("");
+      }
       sendTyping(`session:${selectedGroup._id}`, false);
     } catch (e) { console.error(e); }
   };
 
   const editMessage = async (msgId, newText) => {
     try {
-      await axios.put(`${API_BASE}/api/messages/edit/${msgId}`, { text: newText }, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`/api/messages/edit/${msgId}`, { text: newText }, { headers: { Authorization: `Bearer ${token}` } });
     } catch (e) { console.error(e); }
   };
 
   const reactToMessage = async (msgId, emoji) => {
     try {
-      await axios.post(`${API_BASE}/api/messages/react/${msgId}`, { emoji }, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post(`/api/messages/react/${msgId}`, { emoji }, { headers: { Authorization: `Bearer ${token}` } });
     } catch (e) { console.error(e); }
-    finally { setShowEmojiMenuFor(null); }
+
   };
+
+  const togglePicker = key => setShowEmojiMenuFor(open => open === key ? null : key);
+  const closePicker = () => setShowEmojiMenuFor(null);
 
   const getDisplayNameForEmail = (email) => {
     const u = users.find((x) => x.email === email);
@@ -212,8 +217,9 @@ export default function Chatroom() {
         </div>
 
         <div className="right">
-          {dmUser && socketReady ? (
+          {dmUser ? (
             <PrivateChat
+              key={dmUser._id}
               otherUser={dmUser}
               socket={socketRef.current}
               onClose={() => setDmUser(null)}
@@ -240,25 +246,19 @@ export default function Chatroom() {
                           )}
                         </div>
                       ))}
-                      <div style={{ fontSize: 12, opacity: 0.7 }}>
+                      <div className="message-actions">
                         {m.reactions?.map((r, idx) => (
                           <span key={idx} style={{ marginRight: 6 }}>{r.emoji}</span>
                         ))}
                         <button onClick={() => reactToMessage(m._id, "👍")}>👍</button>
-                        <button onClick={() => setShowEmojiMenuFor(m._id)}>😀</button>
+                        <button aria-label="React with emoji" aria-expanded={showEmojiMenuFor === m._id} onClick={() => togglePicker(m._id)}>😀</button>
                         {amI && (
                           <button onClick={() => { const t = prompt("Edit message", m.text); if (t !== null) editMessage(m._id, t); }}>
                             Edit
                           </button>
                         )}
-                        {showEmojiMenuFor === m._id && (
-                          <div style={{ display: "inline-block", marginLeft: 8 }}>
-                            {EMOJIS.map((e) => (
-                              <button key={e} onClick={() => reactToMessage(m._id, e)} style={{ marginRight: 6 }}>{e}</button>
-                            ))}
-                          </div>
-                        )}
                       </div>
+                      {showEmojiMenuFor === m._id && <EmojiBar onPick={e => reactToMessage(m._id, e)} onClose={closePicker} />}
                     </div>
                   );
                 })}
@@ -268,7 +268,8 @@ export default function Chatroom() {
                 {typingTextForRoom(`session:${selectedGroup._id}`)}
               </div>
 
-              <div className="input-row" style={{ marginTop: 8 }}>
+              {showEmojiMenuFor === "send" && <EmojiBar onPick={sendSessionMsg} onClose={closePicker} />}
+              <div className="input-row">
                 <input
                   id="session-input"
                   name="session-input"
@@ -278,16 +279,7 @@ export default function Chatroom() {
                   style={{ flex: 1 }}
                 />
                 <button onClick={() => sendSessionMsg()}>Send</button>
-                <div style={{ position: "relative" }}>
-                  <button onClick={() => setShowEmojiMenuFor("send")}>😀</button>
-                  {showEmojiMenuFor === "send" && (
-                    <div style={{ position: "absolute", right: 0, top: "40px", background: "#fff", padding: 8, borderRadius: 8 }}>
-                      {EMOJIS.map((e) => (
-                        <button key={e} onClick={() => { sendSessionMsg(e); setShowEmojiMenuFor(null); }} style={{ marginRight: 6 }}>{e}</button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <button aria-label="Send an emoji" aria-expanded={showEmojiMenuFor === "send"} onClick={() => togglePicker("send")}>😀</button>
               </div>
             </>
           ) : (

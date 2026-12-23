@@ -1,16 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .chatroom-container {
   padding-top: 90px !important;
   min-height: 100vh;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   color: white;
 }
 
 /* GRID */
 .chatroom-shell {
   display: grid !important;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 16px;
   width: 100%;
 }
@@ -21,7 +19,9 @@
   background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(18px);
   /*-webkit-backdrop-filter: blur(18px);*/
-  border-radius: 12x;
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 12px;
   /*box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);*/
   color: #ffffff;          
@@ -75,10 +75,12 @@
 .input-row {
   display: flex;
   gap: 10px;
+  align-items: stretch;
   margin-top: 8px;
 }
 
 .input-row input {
+  min-width: 0;
   flex: 1;
   padding: 12px;
   border-radius: 12px;
@@ -88,6 +90,7 @@
   font-size: 1.1rem;
 }
 
+.dm-header button,
 .input-row button {
   background: #d7b3ff;
   color: black;
@@ -96,10 +99,67 @@
   border-radius: 12px;
   cursor: pointer;
   font-size: 1.2rem;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   transition: 0.2s;
 }
 
 .input-row button:hover {
   transform: scale(1.05);
 }
+
+.message-actions, .emoji-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.message-actions { flex-wrap: wrap; }
+.me .message-actions { justify-content: flex-end; }
+.emoji-bar {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  padding: 4px;
+  background: #231b37;
+  box-shadow: 0 4px 12px #10091b33;
+}
+.me .emoji-bar, .right > .emoji-bar { margin-inline-start: auto; }
+.message-actions button, .emoji-bar button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff75;
+  cursor: pointer;
+}
+.emoji-bar button {
+  background: transparent;
+  font-size: 20px;
+  padding: 4px;
+  width: 36px;
+  height: 36px;
+}
+.emoji-bar button:hover, .emoji-bar button:focus-visible { background: #ffffff30; }
+.chat-window img { max-width: 100% !important; }
+
+@media (max-width: 720px) {
+  .chatroom-shell { grid-template-columns: minmax(0, 1fr); }
+  .chatroom-shell .left { max-height: 180px; overflow-y: auto; }
+  .input-row { gap: 6px; }
+  .input-row button { padding: 10px 12px; }
+  .emoji-bar { gap: 0; }
+  .emoji-bar button { width: 32px; padding: 0; }
+}
+
+.dm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.dm-header button { padding: 6px 14px; }

@@ -1,14 +1,8 @@
-const mongoose = require('mongoose');
+const { one, all, id } = require('../db');
 
-const ResourceSchema = new mongoose.Schema(
-  {
-    title: { type: String, required: true },
-    description: { type: String, default: '' },
-    link: { type: String, default: '' },
-    subject: { type: String, default: '' },  
-    uploadedBy: { type: String, default: '' },
-  },
-  { timestamps: true }
+exports.list = () => all('SELECT * FROM resources ORDER BY "createdAt" DESC');
+exports.findByIdAndDelete = key => one('DELETE FROM resources WHERE _id=$1 RETURNING _id', [key]);
+exports.create = ({ title, description, link, subject, uploadedBy }) => one(
+  'INSERT INTO resources (_id,title,description,link,subject,"uploadedBy") VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+  [id(), title, description, link, subject, uploadedBy]
 );
-
-module.exports = mongoose.model('Resource', ResourceSchema);

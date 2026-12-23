@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { resourceUrl } from "../utils/resourceUrl";
 import "./ResourceHub.css";
 
 export default function ResourceHub() {
@@ -17,8 +18,9 @@ export default function ResourceHub() {
   // Fetch all resources and saves them into resource state
   const fetchResources = async () => {
     try {
-      const res = await axios.get("https://studyspace-q5gn.onrender.com/api/resources");
-      setResources(res.data);
+      const res = await axios.get("/api/resources");
+      // Older resources may have been saved without a protocol.
+      setResources(res.data.map(item => ({ ...item, link: resourceUrl(item.link) })));
     } catch (err) {
       console.error("Fetch failed", err);
     }
@@ -31,10 +33,12 @@ export default function ResourceHub() {
   //Add new resource  after getting user token
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const link = resourceUrl(form.link);
+    if (!link) return;
     try {
       const token = localStorage.getItem("token");
 
-      await axios.post("https://studyspace-q5gn.onrender.com/api/resources", form, {
+      await axios.post("/api/resources", { ...form, link }, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -57,7 +61,7 @@ export default function ResourceHub() {
     try {
       const token = localStorage.getItem("token");
 
-      await axios.delete(`https://studyspace-q5gn.onrender.com/api/resources/${id}`, {
+      await axios.delete(`/api/resources/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -112,10 +116,15 @@ export default function ResourceHub() {
 
         <input
           placeholder="Resource Link"
+          inputMode="url"
           value={form.link}
-          onChange={(e) =>
-            setForm({ ...form, link: e.target.value })
-          }
+          onChange={(e) => {
+            const link = e.target.value;
+            e.target.setCustomValidity(link && !resourceUrl(link)
+              ? "Enter a web address such as drive.google.com or https://example.com."
+              : "");
+            setForm({ ...form, link });
+          }}
           required
         />
 
@@ -168,7 +177,8 @@ export default function ResourceHub() {
               </p>
             )}
 
-            <a
+            <div className="resource-actions">
+            {res.link ? <a
               href={res.link}
               target="_blank"
               rel="noreferrer"
@@ -176,7 +186,7 @@ export default function ResourceHub() {
               style={{ marginTop: 8 }}
             >
               Open
-            </a>
+            </a> : <span>Invalid resource link</span>}
 
             <p style={{ marginTop: 6, opacity: 0.7 }}>
               Uploaded by: {res.uploadedBy}
@@ -189,6 +199,7 @@ export default function ResourceHub() {
             >
               Delete
             </button>
+            </div>
           </div>
         ))}
       </div>

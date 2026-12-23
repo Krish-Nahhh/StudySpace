@@ -3,7 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import "./SessionDetail.css";
 
-const API = process.env.REACT_APP_API || "https://studyspace-q5gn.onrender.com";
 export default function SessionDetail() {
   const { id } = useParams();
   const [session, setSession] = useState(null);
@@ -14,7 +13,7 @@ export default function SessionDetail() {
     const token = localStorage.getItem("token");
 
     axios
-      .get(`${API}/api/sessions/${id}`, {
+      .get(`/api/sessions/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setSession(res.data))
@@ -34,7 +33,7 @@ export default function SessionDetail() {
 
   return (
     <div className="app-shell">
-      <div className="card">
+      <div className="card session-detail-card">
         <h1>{session.title}</h1>
 
         {session.description && <p>{session.description}</p>}

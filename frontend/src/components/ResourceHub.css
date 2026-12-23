@@ -1,10 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .resource-container {
   padding-top: 80px;
   min-height: 100vh;
   background-size: cover;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   color: white;
 }
 
@@ -35,7 +33,7 @@
   border: none;
   margin-bottom: 10px;
   color: white;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   font-size: 1.1rem;
 }
 
@@ -49,7 +47,7 @@
   border-radius: 10px;
   cursor: pointer;
   font-size: 1.2rem;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   margin-top: 8px;
   transition: 0.2s;
 }
@@ -62,12 +60,14 @@
 /* Resource grid */
 .resource-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
   gap: 18px;
   margin-top: 20px;
 }
 
 .resource-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 16px;
@@ -120,10 +120,18 @@
   border-radius: 8px;
   border: none;
   cursor: pointer;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   transition: 0.2s;
 }
 
 .resource-card button:hover {
   background: #ff4a4a;
 }
+
+.resource-card .btn {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 1.2rem;
+}
+.resource-card .resource-actions { margin-top: auto; }

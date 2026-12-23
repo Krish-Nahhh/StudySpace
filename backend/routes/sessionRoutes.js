@@ -13,15 +13,15 @@ router.post('/', auth, async (req,res)=>{
 });
 
 router.get('/', async (req,res)=>{
-  try{ const list = await StudySession.find().sort({createdAt:-1}).lean(); res.json(list); }catch(e){ res.status(500).json({}); }
+  try{ const list = await StudySession.list(); res.json(list); }catch(e){ res.status(500).json({}); }
 });
 
 router.get('/:id', async (req,res)=>{
-  try{ const s = await StudySession.findById(req.params.id).lean(); if(!s) return res.status(404).json({message:'Not found'}); res.json(s); }catch(e){ res.status(500).json({}); }
+  try{ const s = await StudySession.findById(req.params.id); if(!s) return res.status(404).json({message:'Not found'}); res.json(s); }catch(e){ res.status(500).json({}); }
 });
 
 router.put('/:id/notes', auth, async (req,res)=>{
-  try{ const s = await StudySession.findById(req.params.id); if(!s) return res.status(404).json({message:'Not found'}); s.notes = req.body.notes || ''; await s.save(); res.json({ok:true, notes:s.notes}); }catch(e){ res.status(500).json({}); }
+  try{ const s = await StudySession.updateNotes(req.params.id, req.body.notes || ''); if(!s) return res.status(404).json({message:'Not found'}); res.json({ok:true, notes:s.notes}); }catch(e){ res.status(500).json({}); }
 });
 
 module.exports = router;

@@ -1,11 +1,11 @@
 import { io } from "socket.io-client";
 
-const SOCKET_URL =
-  process.env.REACT_APP_SOCKET_URL ||
-  "https://studyspace-q5gn.onrender.com";
+const local = process.env.NODE_ENV === "development";
 
 export function createSocket(token) {
-  return io(SOCKET_URL, {
+  return io(local ? "http://localhost:5000" : window.location.origin, {
+    path: local ? "/socket.io" : "/api/server",
+    addTrailingSlash: local,
     auth: { token },
     autoConnect: false,
     transports: ["websocket"],

@@ -1,10 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-@font-face {
-  font-family: "Jersey 10";
-  src: local("Jersey 10"), local("Jersey10");
-}
 
 :root {
+  --app-font: "Space Grotesk Variable", sans-serif;
   --accent: #9a6cff;
 }
 
@@ -18,7 +14,7 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 body {
@@ -43,7 +39,7 @@ body:not(.pomodoro-active) .card {
 
 .section-title {
   color: var(--accent);
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 .btn {
@@ -57,7 +53,7 @@ body:not(.pomodoro-active) .card {
 
 input,
 textarea {
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 body,

@@ -23,13 +23,7 @@ router.get("/:user", async (req, res) => {
 
 router.post("/update", async (req, res) => {
   try {
-    const { user, totalSessions, totalStudyTime, tasksDone, todos, notes } = req.body;
-
-    const updated = await Pomodoro.findOneAndUpdate(                          //update existing record
-      { user },
-      { totalSessions, totalStudyTime, tasksDone, todos, notes },
-      { upsert: true, new: true }                                               //if record doesnt exist, create new
-    );
+    const updated = await Pomodoro.update(req.body);
 
     res.json(updated);
 

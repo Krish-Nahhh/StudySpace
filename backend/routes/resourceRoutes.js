@@ -27,7 +27,7 @@ router.post('/', auth, async (req, res) => {
 // gets all resources (doesnt req authentication)
 router.get('/', async (req, res) => {
   try {
-    const list = await Resource.find().sort({ createdAt: -1 }).lean();
+    const list = await Resource.list();
     return res.json(list);
   } catch (e) {
     console.error("RESOURCE LIST ERROR:", e);

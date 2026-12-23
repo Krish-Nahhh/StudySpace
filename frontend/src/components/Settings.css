@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .settings-container {
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   color: white;
   padding-top: 80px;
   min-height: 100vh;
@@ -46,7 +44,7 @@
   border: none;
   background: rgba(255, 255, 255, 0.18);
   color: white;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   font-size: 1.1rem;
 }
 
@@ -61,7 +59,7 @@
   font-size: 1.25rem;
   cursor: pointer;
   transition: 0.3s ease;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 .btn:hover {

@@ -1,19 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .session-detail-container {
   padding-top: 90px;
   min-height: 100vh;
   color: white;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 .session-detail-card {
+  overflow-wrap: anywhere;
   max-width: 650px;
   margin: auto;
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   padding: 25px;
   border-radius: 20px;
+}
+
+.session-detail-card .btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  margin: 0;
 }
 
 .session-detail-card h2 {

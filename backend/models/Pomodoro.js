@@ -1,14 +1,14 @@
-// models/Pomodoro.js
-const mongoose = require("mongoose");
-                                                  //defines structure for mongodb 
-const PomodoroSchema = new mongoose.Schema({
-  user: { type: String, required: true },
-  totalSessions: { type: Number, default: 0 },
-  totalStudyTime: { type: Number, default: 0 }, 
-  tasksDone: { type: Number, default: 0 },
-  todos: [{ text: String, done: Boolean }],
-  notes: { type: String, default: "" },
-}, { timestamps: true });
+const { one, id } = require('../db');
 
-module.exports = mongoose.model("Pomodoro", PomodoroSchema);      //exports it as mongoose model
-
+exports.findOne = ({ user }) => one('SELECT * FROM pomodoros WHERE "user"=$1', [user]);
+exports.update = ({ user, totalSessions, totalStudyTime, tasksDone, todos, notes }) => one(
+  `INSERT INTO pomodoros (_id,"user","totalSessions","totalStudyTime","tasksDone",todos,notes)
+   VALUES ($1,$2,coalesce($3::float8,0),coalesce($4::float8,0),coalesce($5::float8,0),coalesce($6::jsonb,'[]'),coalesce($7,''))
+   ON CONFLICT ("user") DO UPDATE SET
+     "totalSessions"=coalesce($3,pomodoros."totalSessions"),
+     "totalStudyTime"=coalesce($4,pomodoros."totalStudyTime"),
+     "tasksDone"=coalesce($5,pomodoros."tasksDone"),
+     todos=coalesce($6,pomodoros.todos), notes=coalesce($7,pomodoros.notes),
+     "updatedAt"=now() RETURNING *`,
+  [id(), user, totalSessions, totalStudyTime, tasksDone, JSON.stringify(todos), notes]
+);

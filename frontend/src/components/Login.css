@@ -1,16 +1,35 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
-.login-shell {
-  padding-top: 90px;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  font-family: "Jersey 10", sans-serif;
+body:has(.login-shell) {
+  padding-top: 0 !important;
 }
 
+.login-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 80px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  gap: 4vw;
+}
+
+.login-brand {
+  margin: 0;
+  font-size: clamp(2.75rem, 6.7vw, 6rem);
+  line-height: 1;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 4px 22px #9a6cff66;
+  transform: translateY(-12vh);
+}
+
+.login-brand span { color: #d7b3ff; }
+
 .login-card {
-  width: 380px;
-  padding: 30px;
+  width: min(100%, 400px);
+  min-width: 0;
+  padding: clamp(20px, 3vw, 34px);
   border-radius: 20px;
   background: rgba(255,255,255,0.16);
   backdrop-filter: blur(18px);
@@ -21,25 +40,26 @@
 
 .login-card h2 {
   text-align: center;
-  color: #b26dff;
-  margin-bottom: 20px;
+  color: #e1c4ff;
+  margin: 0 0 20px;
   font-size: 2.5rem;
 }
 
 .login-card input {
   width: 100%;
   padding: 14px;
-  background: rgba(255,255,255,0.25);
+  background: rgba(22,19,45,0.45);
   border: none;
   border-radius: 12px;
   margin-bottom: 14px;
   font-size: 1.3rem;
-  color: #222;
+  color: #fff;
 }
 
 .login-card button {
   width: 100%;
   padding: 14px;
+  font-family: inherit;
   background: #d7b3ff;
   border: none;
   border-radius: 12px;
@@ -58,22 +78,38 @@
   text-align: center;
   border-radius: 12px;
   margin-bottom: 14px;
-  color: #222;
+  color: #fff;
   font-size: 1.2rem;
 }
 
 .toggle {
-  margin-top: 18px;
+  margin: 18px 0 0;
   text-align: center;
   font-size: 1.3rem;
-  color: #333;
+  color: #fff;
 }
 
 .toggle span {
-  color: #b26dff;
+  color: #e1c4ff;
   cursor: pointer;
   text-decoration: underline;
 }
 .login-card input::placeholder {
-  color: #555454;
+  color: #f3eefc;
+}
+@media (max-width: 760px) {
+  .login-shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 24px;
+  }
+  .login-brand { transform: none; font-size: clamp(2rem, 12vw, 4.5rem); }
+}
+
+@media (max-height: 620px) {
+  .login-shell { padding-block: 12px; gap: 12px; }
+  .login-card { padding: 16px; }
+  .login-card h2, .login-card input { margin-bottom: 8px; }
+  .login-card input, .login-card button { padding: 9px 12px; }
+  .login-card .toggle { margin-top: 10px; }
 }

@@ -10,6 +10,13 @@ import Settings from "./components/Settings";
 import Pomodoro from "./components/Pomodoro";
 import Navbar from "./components/Navbar";
 
+// Tokens issued before the fresh database launch have no matching account.
+if (!localStorage.getItem("studyspace.auth.v2")) {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  localStorage.setItem("studyspace.auth.v2", "1");
+}
+
 function App() {
   const isLoggedIn = !!localStorage.getItem("token");       //looks for token
 

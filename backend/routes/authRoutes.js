@@ -3,12 +3,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const router = express.Router();
-const secret = process.env.JWT_SECRET || 'supersecret';
+const secret = process.env.JWT_SECRET;
 
 router.post('/register', async (req,res)=>{
   try{
     const {name,email,password} = req.body;         //data tht frontend send to backend
-    if(!email||!password) return res.status(400).json({message:'Missing'});
+    if(!name||!email||!password) return res.status(400).json({message:'Missing'});
     const exists = await User.findOne({email});
     if(exists) return res.status(400).json({message:'Exists'});         //looks for duplicates
     const hash = await bcrypt.hash(password,10);                      //hashes pswd
@@ -16,6 +16,7 @@ router.post('/register', async (req,res)=>{
     const token = jwt.sign({id:user._id, email:user.email, name:user.name}, secret);          //creates jwt token
     res.json({token, user:{_id: user._id, email:user.email, name:user.name}});                     //send data to frontend
   }catch(e){ 
+  if(e.code === "23505") return res.status(400).json({message:"Exists"});
   console.error("REGISTER ERROR:", e);
   res.status(500).json({message:'err'}); 
 }

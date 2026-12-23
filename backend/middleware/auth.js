@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const secret = process.env.JWT_SECRET || "supersecret";           //supersecret if there is no env variable
+const secret = process.env.JWT_SECRET;
 
 module.exports = function (req, res, next) {
   const header = req.headers.authorization;

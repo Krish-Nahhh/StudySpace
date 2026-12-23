@@ -1,9 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .sessions-shell {
   padding-top: 90px;  
   min-height: 100vh;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   color: white;
 }
 
@@ -40,7 +38,7 @@
   background: rgba(255, 255, 255, 0.24);
   color: #ffffff;                        /* FIX */
   font-size: 1.2rem;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
 }
 
 .sessions-create textarea {
@@ -78,6 +76,8 @@
   padding: 18px;
   margin-bottom: 22px;
   display: flex;
+  gap: 18px;
+  overflow-wrap: anywhere;
   justify-content: space-between;
   align-items: center;
   color: #fffdfd;                        
@@ -86,11 +86,12 @@
 
 .session-card h4 {
   font-size: 1.8rem;
-  margin-bottom: 6px;
+  margin: 0;
   color: #ffffff;                        
 }
 
 .session-card p {
+  margin: 6px 0 0;
   font-size: 1.2rem;
   opacity: 0.9;
 }
@@ -106,8 +107,29 @@
   cursor: pointer;
   text-decoration: none;
   transition: 0.25s;
-  display: inline-block;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-height: 44px;
 }
 .session-card .btn:hover {
-  transform: scale(1.05);
+  background: #e5ceff;
+}
+
+.session-actions {
+  flex: 0 0 148px;
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .session-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .session-actions {
+    flex: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
 }

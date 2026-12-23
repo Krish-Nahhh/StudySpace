@@ -2,23 +2,13 @@ const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
 const Message = require("../models/Message");
-const mongoose = require("mongoose");
+const validId = value => /^[a-f0-9]{24}$/i.test(value);
 
 // ✅ SAFE DM room (force string IDs)
 function dmRoom(a, b) {
   if (!a || !b) return null;
   const [x, y] = [String(a), String(b)].sort();
   return `dm:${x}:${y}`;
-}
-
-// ✅ Verify if user can access a DM room
-function canAccessDMRoom(userId, otherId) {
-  return String(userId) === String(otherId) || userId === otherId;
-}
-
-// helper to populate message cleanly
-async function populateMessage(msgId) {
-  return await Message.findById(msgId).populate("from", "name email");
 }
 
 /* =========================
@@ -28,7 +18,7 @@ router.get("/dm/:otherId", auth, async (req, res) => {
   const me = String(req.user.id);
   const other = String(req.params.otherId);
 
-  if (!mongoose.Types.ObjectId.isValid(other)) {
+  if (!validId(other)) {
     return res.status(400).json({ message: "Invalid user" });
   }
 
@@ -38,12 +28,7 @@ router.get("/dm/:otherId", auth, async (req, res) => {
   }
 
   try {
-    const msgs = await Message.find({ 
-      room,
-      type: "dm"
-    })
-      .sort({ createdAt: 1 })
-      .populate("from", "name email _id");
+    const msgs = await Message.history(room);
 
     console.log(`Fetched ${msgs.length} messages for room ${room}`);
     res.json(msgs);
@@ -61,7 +46,7 @@ router.post("/dm/:otherId", auth, async (req, res) => {
   const other = String(req.params.otherId);
   const { text = "", attachments = [] } = req.body;
 
-  if (!mongoose.Types.ObjectId.isValid(other)) {
+  if (!validId(other)) {
     return res.status(400).json({ message: "Invalid user" });
   }
 
@@ -84,7 +69,7 @@ router.post("/dm/:otherId", auth, async (req, res) => {
       attachments,
     });
 
-    const full = await populateMessage(message._id);
+    const full = await Message.full(message._id);
 
     console.log(`Message saved to room ${room}:`, full._id);
 
@@ -108,11 +93,7 @@ router.get("/session/:sessionId", auth, async (req, res) => {
   const sessionId = req.params.sessionId;
 
   try {
-    const msgs = await Message.find({
-      room: `session:${sessionId}`,
-    })
-      .sort({ createdAt: 1 })
-      .populate("from", "name email");
+    const msgs = await Message.history(`session:${sessionId}`);
 
     res.json(msgs);
   } catch (e) {
@@ -144,7 +125,7 @@ router.post("/session/:sessionId", auth, async (req, res) => {
       attachments,
     });
 
-    const full = await populateMessage(message._id);
+    const full = await Message.full(message._id);
 
     const io = req.app.get("io");
     if (io) {
@@ -165,7 +146,7 @@ router.put("/edit/:msgId", auth, async (req, res) => {
   const msgId = req.params.msgId;
   const { text } = req.body;
 
-  if (!mongoose.Types.ObjectId.isValid(msgId)) {
+  if (!validId(msgId)) {
     return res.status(400).json({ message: "Invalid message ID" });
   }
 
@@ -177,11 +158,9 @@ router.put("/edit/:msgId", auth, async (req, res) => {
       return res.status(403).json({ message: "Forbidden" });
     }
 
-    m.text = text;
-    m.edited = true;
-    await m.save();
+    await Message.edit(msgId, text);
 
-    const full = await populateMessage(m._id);
+    const full = await Message.full(m._id);
 
     const io = req.app.get("io");
     if (io) {
@@ -202,7 +181,7 @@ router.post("/react/:msgId", auth, async (req, res) => {
   const msgId = req.params.msgId;
   const { emoji } = req.body;
 
-  if (!mongoose.Types.ObjectId.isValid(msgId)) {
+  if (!validId(msgId)) {
     return res.status(400).json({ message: "Invalid message ID" });
   }
 
@@ -210,26 +189,12 @@ router.post("/react/:msgId", auth, async (req, res) => {
     const m = await Message.findById(msgId);
     if (!m) return res.status(404).json({ message: "Not found" });
 
-    m.reactions = m.reactions || [];
-
-    const existingIndex = m.reactions.findIndex(
-      (r) =>
-        r.user.toString() === String(req.user.id) &&
-        r.emoji === emoji
-    );
-
-    if (existingIndex >= 0) {
-      m.reactions.splice(existingIndex, 1);
-    } else {
-      m.reactions.push({
-        user: String(req.user.id),
-        emoji,
-      });
+    if (m.type !== "session") {
+      return res.status(403).json({ message: "Reactions are only available in session chats" });
     }
+    await Message.toggle(msgId, String(req.user.id), emoji);
 
-    await m.save();
-
-    const full = await populateMessage(m._id);
+    const full = await Message.full(m._id);
 
     const io = req.app.get("io");
     if (io) {

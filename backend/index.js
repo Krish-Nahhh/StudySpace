@@ -1,7 +1,8 @@
 require('dotenv').config();
+if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is required');
 const express = require('express');
 const http = require('http');
-const mongoose = require('mongoose');
+const db = require('./db');
 const cors = require('cors');
 const path = require('path');
 const socketio = require('socket.io');
@@ -18,9 +19,20 @@ const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 const server = http.createServer(app);
-const io = socketio(server, { cors: { origin: "*" } });
+const io = socketio(server, {
+  cors: { origin: "*" },
+  ...(process.env.VERCEL && { path: "/api/server", addTrailingSlash: false }),
+});
 
 app.use(cors());
+app.get('/api/health', async (req, res) => {
+  try {
+    await db.one('SELECT 1 FROM users LIMIT 1');
+    res.json({ status: 'ok', database: 'postgres' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
 app.use(express.json({ limit: "15mb" }));
 
 app.get("/", (req, res) => {
@@ -45,7 +57,7 @@ io.use((socket, next) => {
   if (!token) return next(new Error("Unauthorized"));
 
   try {
-    const secret = process.env.JWT_SECRET || "supersecret";
+    const secret = process.env.JWT_SECRET;
     const decoded = jwt.verify(token, secret);
     socket.user = decoded; // { id, email, name }
     next();
@@ -132,16 +144,14 @@ io.on('connection', (socket) => {
   });
 });
 
-// SERVER
-const PORT = process.env.PORT || 5000;
-const MONGO = process.env.MONGO_URI;
+module.exports = server;
 
-mongoose.connect(MONGO, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+if (require.main === module) {
+const PORT = process.env.PORT || 5000;
+db.initialize()
   .then(() => {
-    console.log("MongoDB connected");
+    console.log("PostgreSQL connected");
     server.listen(PORT, () => console.log(`Server listening on ${PORT}`));
   })
-  .catch(err => console.error("Mongo error", err));
+  .catch(err => { console.error("PostgreSQL startup failed", err.message); process.exit(1); });
+}

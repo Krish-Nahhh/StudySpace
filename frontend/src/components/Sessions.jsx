@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './Sessions.css';
 
-const API = process.env.REACT_APP_API || 'https://studyspace-q5gn.onrender.com';
-
 export default function Sessions() {
   const [sessions, setSessions] = useState([]);
   const [title, setTitle] = useState('');
@@ -12,7 +10,7 @@ export default function Sessions() {
 
   useEffect(() => {
     axios
-      .get(`${API}/api/sessions`)
+      .get(`/api/sessions`)
       .then(r => setSessions(r.data || []))
       .catch(err => {
         console.error("SESSIONS GET ERROR:", err);
@@ -28,7 +26,7 @@ export default function Sessions() {
 
     try {
       const res = await axios.post(
-        `${API}/api/sessions`,
+        `/api/sessions`,
         { title, description, link },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -59,11 +57,11 @@ export default function Sessions() {
               <h4>{s.title}</h4>
               <p>{s.description}</p>
             </div>
-            <div>
+            <div className="session-actions">
               {s.link ? (
                 <a className="btn" href={s.link} target="_blank" rel="noreferrer">Join</a>
               ) : null}
-              <a className="btn" href={`/sessions/${s._id}`} style={{ marginLeft: 8 }}>Details</a>
+              <a className="btn" href={`/sessions/${s._id}`}>Details</a>
             </div>
           </div>
         ))}

@@ -1,9 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Jersey+10&display=swap");
-
 .pomodoro-page {
   background-size: cover;
   min-height: 100vh;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   color: white;
   display: flex;
   flex-direction: column;
@@ -142,7 +140,7 @@
   border-radius: 10px;
   padding: 10px;
   resize: none;
-  font-family: "Jersey 10", sans-serif;
+  font-family: var(--app-font);
   background: rgba(255, 255, 255, 0.15);
   color: white;
 }
